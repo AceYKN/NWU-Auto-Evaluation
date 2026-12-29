@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         西北大学自动评教 (v10.0 全量分页与一键提交版)
+// @name         西北大学自动评教
 // @namespace    http://tampermonkey.net/
-// @version      10.5
+// @version      10.6
 // @description  自动评价并保存全部页；支持在人工复核并保存后，一键提交全部“已评完”课程。
 // @author       Taffy
 // @match        *://jwgl.nwu.edu.cn/jwglxt/*
