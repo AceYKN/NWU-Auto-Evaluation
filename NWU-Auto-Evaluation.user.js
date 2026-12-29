@@ -11,8 +11,8 @@
 // @homepageURL  https://github.com/AceYKN/NWU-Auto-Evaluation
 // @supportURL   https://github.com/AceYKN/NWU-Auto-Evaluation/issues
 // @license      MIT
-// @downloadURL  https://raw.githubusercontent.com/AceYKN/NWU-Auto-Evaluation/main/NWU-Auto-Evaluation.user.js
-// @updateURL    https://raw.githubusercontent.com/AceYKN/NWU-Auto-Evaluation/main/NWU-Auto-Evaluation.user.js
+// @downloadURL  https://update.greasyfork.org/scripts/562622/%E8%A5%BF%E5%8C%97%E5%A4%A7%E5%AD%A6%E8%87%AA%E5%8A%A8%E8%AF%84%E6%95%99.user.js
+// @updateURL    https://update.greasyfork.org/scripts/562622/%E8%A5%BF%E5%8C%97%E5%A4%A7%E5%AD%A6%E8%87%AA%E5%8A%A8%E8%AF%84%E6%95%99.meta.js
 // ==/UserScript==
 
 (function () {

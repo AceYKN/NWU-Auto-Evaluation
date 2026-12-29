@@ -2,7 +2,7 @@
 
 适用于西北大学教务系统「教学评价 → 学生评价」页面的 Tampermonkey 用户脚本。
 
-**[一键安装 / 更新脚本](https://raw.githubusercontent.com/AceYKN/NWU-Auto-Evaluation/main/NWU-Auto-Evaluation.user.js)** · [安装 Tampermonkey](https://www.tampermonkey.net/) · [反馈问题](https://github.com/AceYKN/NWU-Auto-Evaluation/issues)
+**[前往 Greasy Fork 安装或更新](https://greasyfork.org/zh-CN/scripts/562622)** · [安装 Tampermonkey](https://www.tampermonkey.net/) · [反馈问题](https://github.com/AceYKN/NWU-Auto-Evaluation/issues)
 
 > [!WARNING]
 > 脚本默认填写 **100 分和随机评语** 并进行「保存」操作，不提交，请根据真实上课体验逐项修改。**提交后无法撤回。**
@@ -10,10 +10,10 @@
 ## 安装
 
 1. 在浏览器中[安装](https://www.tampermonkey.net/)并启用 Tampermonkey。
-2. 点击上方「一键安装 / 更新脚本」并确认安装。
+2. 点击上方链接，在 Greasy Fork 页面选择「安装此脚本」，然后在 Tampermonkey 中确认。
 3. 刷新教务系统页面。
 
-如果浏览器只显示源码，请检查扩展是否已启用并获准运行用户脚本。也可以将上面的链接复制到 Tampermonkey 的「实用工具 → 从 URL 安装」中。
+如果浏览器只显示源码，请检查 Tampermonkey 是否已启用并获准运行用户脚本。
 
 ## 使用
 
@@ -29,11 +29,12 @@
 
 ## 自动更新
 
-TBD
+GitHub 仅用于维护源码和跟踪问题。脚本统一在 Greasy Fork 发布，Tampermonkey 会按你的更新设置从 Greasy Fork 检查和下载新版本。
+
+**之前从 GitHub 安装过？** 请先备份自定义设置，再从上方 Greasy Fork 链接安装一次。即使版本号相同，也需要重新安装才能切换更新源。请确认扩展管理面板中只启用一份脚本，更新地址和下载地址均指向 `update.greasyfork.org`，然后刷新已打开的教务系统页面。
 
 ## 测试与反馈
 
-TBD
 反馈时请附脚本版本、浏览器、当前页数和错误提示。请遮挡姓名、学号、教师信息及评教内容，不要上传登录凭据或 Cookie。
 
 [MIT License](LICENSE)
