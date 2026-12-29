@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         西北大学自动评教
 // @namespace    http://tampermonkey.net/
-// @version      10.6
-// @description  自动评价并保存全部页；支持在人工复核并保存后，一键提交全部“已评完”课程。
+// @version      10.7
+// @description  只补空白评分和评语，保留已有内容并逐项保存。支持复核后一键提交已评完课程。
 // @author       Taffy
 // @match        *://jwgl.nwu.edu.cn/jwglxt/*
 // @grant        none
@@ -103,14 +103,23 @@
         });
     }
 
+    function isBlank(element) {
+        return element.value.trim() === '' && !element.validity?.badInput;
+    }
+
     async function nativeInsert(element, value) {
-        if (!element) return;
+        if (!isBlank(element)) return;
+        if (element.disabled || element.readOnly) throw new Error('空白项不可编辑，请手动检查');
         const doc = element.ownerDocument;
         const win = doc.defaultView;
 
         element.focus();
         element.click();
         await sleep(40);
+        if (!element.isConnected || doc.activeElement !== element ||
+            element.disabled || element.readOnly || !isBlank(element)) {
+            throw new Error('输入框已变化，已停止填写');
+        }
 
         if (typeof element.select === 'function') {
             element.select();
@@ -122,15 +131,13 @@
             selection.addRange(range);
         }
 
-        let inserted = false;
+        if (!isBlank(element) || doc.activeElement !== element) throw new Error('输入内容已变化');
         try {
-            inserted = doc.execCommand('insertText', false, value);
-        } catch (_) {
-            inserted = false;
-        }
+            doc.execCommand('insertText', false, value);
+        } catch (_) {}
 
         // execCommand 可能返回 true 却未改变 value，因此同时核对最终值。
-        if (!inserted || ('value' in element && element.value !== value)) {
+        if (isBlank(element)) {
             let proto = Object.getPrototypeOf(element);
             let descriptor;
             while (proto && !descriptor) {
@@ -474,14 +481,41 @@
         setStatus(`评价中 ${index + 1}/${total}：${getRowLabel(row)}`);
         if (!await selectRowAndWait(ctx, row)) throw new Error(`课程内容加载超时：${getRowLabel(row)}`);
 
-        for (const input of ctx.doc.querySelectorAll('input.input-pjf')) {
+        const form = ctx.doc.querySelector('#ajaxForm1');
+        const scores = form.querySelectorAll('input.input-pjf');
+        const comment = form.querySelector("textarea[name='py']");
+        // 先记录全部原值，避免联动事件清空后续输入框后被误认为空白。
+        const original = new Map();
+        for (const field of scores) original.set(field, field.value);
+        if (comment) original.set(comment, comment.value);
+        const verify = () => {
+            const current = findRowById(ctx, row.id);
+            if (!form.isConnected || form !== ctx.doc.querySelector('#ajaxForm1') ||
+                !current || current.getAttribute('aria-selected') !== 'true' ||
+                courseKey(current) !== courseKey(row) || !idle(ctx) || visibleModal(ctx)) {
+                throw new Error('课程或表单已变化，已停止保存');
+            }
+            for (const [field, before] of original) {
+                if (!form.contains(field) || field.validity?.badInput ||
+                    (before.trim() !== '' && field.value !== before)) {
+                    throw new Error('原有评分或评语发生变化，已停止保存，请核对草稿');
+                }
+            }
+        };
+        for (const input of scores) {
+            verify();
+            if (!isBlank(input)) continue;
             await nativeInsert(input, '100');
             await sleep(40);
         }
 
-        const comment = ctx.doc.querySelector("textarea[name='py']");
-        if (comment) await nativeInsert(comment, randomComment());
+        verify();
+        if (comment && isBlank(comment)) await nativeInsert(comment, randomComment());
         await sleep(500);
+        verify();
+        for (const field of original.keys()) {
+            if (isBlank(field)) throw new Error('仍有空白项，请手动核对后保存');
+        }
         await saveCurrentCourse(ctx, row);
     }
 
@@ -511,8 +545,8 @@
 
             if (!confirm(
                 '准备自动评价所有“未评完”课程？\n\n' +
-                '脚本会自动加载全部分页、填写 100 分和随机评语，并逐项保存；不会提交。\n' +
-                '请暂时不要操作课程列表。'
+                '只给空白评分填 100 分、空白评语填随机评语。已有内容保持原样，逐项保存，不提交。\n' +
+                '切换课程前请先手动保存当前修改，运行期间请勿操作表单。'
             )) return;
 
             const records = await expandGridToAllRows(ctx);
